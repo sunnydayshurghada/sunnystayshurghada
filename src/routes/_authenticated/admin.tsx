@@ -26,6 +26,9 @@ import { PricingManager } from "@/components/PricingManager";
 import { NotificationsManager } from "@/components/NotificationsManager";
 import { OwnersManager } from "@/components/OwnersManager";
 import { CurrencyManager } from "@/components/CurrencyManager";
+import { AccessErrorPanel } from "@/components/AccessErrorPanel";
+import { resolveAccessState, withSessionRetry } from "@/lib/access-state";
+import { refreshSignIn } from "@/lib/session-refresh";
 import { TasksManager } from "@/components/TasksManager";
 import { StaffManager } from "@/components/StaffManager";
 import { TaskSettingsManager } from "@/components/TaskSettingsManager";
@@ -101,13 +104,16 @@ function AdminPage() {
   // "" = combined view across every apartment
   const [propertyId, setPropertyId] = useState<string>("");
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ["admin-data", propertyId || "all"],
-    queryFn: async () => {
-      await session();
-      return load({ data: { propertyId: propertyId || null } });
-    },
+    queryFn: () =>
+      withSessionRetry(async () => {
+        await session();
+        return load({ data: { propertyId: propertyId || null } });
+      }, refreshSignIn),
+    retry: false,
   });
+  const access = resolveAccessState({ isLoading, isError, granted: data?.isAdmin });
 
   const bookings = data?.bookings ?? [];
   const entries = data?.entries ?? [];
@@ -199,12 +205,12 @@ function AdminPage() {
 
   const staffSession = useServerFn(getStaffSession);
   useEffect(() => {
-    if (isLoading || isAdmin) return;
+    if (access !== "denied") return;
     void staffSession().then((s) => {
       if (s.isStaff) void navigate({ to: "/staff", replace: true });
       else if (s.isOwner) void navigate({ to: "/owner", replace: true });
     }).catch(() => {});
-  }, [isLoading, isAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [access]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pendingRequests = bookings.filter((b) => b.status === "pending");
   const otherRequests = bookings.filter((b) => b.status !== "pending");
@@ -215,6 +221,10 @@ function AdminPage() {
         {t("admin.loading")}
       </main>
     );
+  }
+
+  if (access === "error") {
+    return <AccessErrorPanel onRetry={() => void refetch()} onSignOut={signOut} busy={isFetching} />;
   }
 
   if (!isAdmin) {

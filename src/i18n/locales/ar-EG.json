@@ -446,7 +446,11 @@
     "utm_title": "الطلبات حسب المصدر",
     "utm_hint": "المصدر / الوسيط / الحملة من روابط UTM، مثل ?utm_source=instagram&utm_medium=social",
     "utm_direct": "مباشر / غير معروف",
-    "utm_source": "المصدر"
+    "utm_source": "المصدر",
+    "load_error_title": "مقدرناش نحمّل لوحة الإدارة",
+    "load_error_body": "مقدرناش نتأكد من صلاحيتك دلوقتي. حسابك سليم. جرّب تاني أو سجّل الدخول من جديد.",
+    "load_error_retry": "حاول تاني",
+    "load_error_signin": "سجّل الدخول من جديد"
   },
   "auth": {
     "internal": "داخلي",

@@ -486,7 +486,11 @@
     "utm_title": "Anfragen nach Herkunft",
     "utm_hint": "Quelle / Medium / Kampagne aus UTM-Links, z. B. ?utm_source=instagram&utm_medium=social&utm_campaign=sommer",
     "utm_direct": "Direkt / unbekannt",
-    "utm_source": "Herkunft"
+    "utm_source": "Herkunft",
+    "load_error_title": "Adminbereich konnte nicht geladen werden",
+    "load_error_body": "Ihre Berechtigung konnte gerade nicht geprüft werden. Ihr Konto ist davon nicht betroffen. Bitte versuchen Sie es erneut oder melden Sie sich neu an.",
+    "load_error_retry": "Erneut versuchen",
+    "load_error_signin": "Neu anmelden"
   },
   "auth": {
     "internal": "Intern",

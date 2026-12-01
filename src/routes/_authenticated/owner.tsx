@@ -5,6 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { AccessErrorPanel } from "@/components/AccessErrorPanel";
+import { withSessionRetry } from "@/lib/access-state";
+import { refreshSignIn } from "@/lib/session-refresh";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import {
   getOwnerOverview,
@@ -99,9 +102,16 @@ function OwnerPortal() {
     void login({ data: undefined as never }).catch(() => {});
   }, [login]);
 
-  const { data: overviewRaw } = useQuery({
+  const {
+    data: overviewRaw,
+    isError: overviewFailed,
+    isFetching: overviewFetching,
+    refetch: retryOverview,
+  } = useQuery({
     queryKey: ["owner-overview", range.from, range.to, propertyId],
-    queryFn: () => loadOverview({ data: { ...range, propertyId } }),
+    queryFn: () =>
+      withSessionRetry(() => loadOverview({ data: { ...range, propertyId } }), refreshSignIn),
+    retry: false,
   });
   const overview =
     overviewRaw && !("error" in overviewRaw) ? (overviewRaw as OwnerOverview) : null;
@@ -190,6 +200,19 @@ function OwnerPortal() {
     "rounded-full border px-4 py-1.5 text-xs uppercase tracking-widest transition-colors";
   const input =
     "rounded-xl border border-forest/15 bg-card px-3 py-2 text-sm focus:border-gold focus:outline-none";
+
+  if (overviewFailed) {
+    return (
+      <AccessErrorPanel
+        onRetry={() => void retryOverview()}
+        onSignOut={async () => {
+          await supabase.auth.signOut();
+          window.location.assign("/auth");
+        }}
+        busy={overviewFetching}
+      />
+    );
+  }
 
   return (
     <div dir={rtl ? "rtl" : "ltr"} className="min-h-screen bg-sand/40 px-4 py-8 sm:px-8">

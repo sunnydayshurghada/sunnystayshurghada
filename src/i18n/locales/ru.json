@@ -446,7 +446,11 @@
     "utm_title": "Requests by source",
     "utm_hint": "Source / medium / campaign from UTM links, e.g. ?utm_source=instagram&utm_medium=social&utm_campaign=summer",
     "utm_direct": "Direct / unknown",
-    "utm_source": "Source"
+    "utm_source": "Source",
+    "load_error_title": "Не удалось загрузить панель управления",
+    "load_error_body": "Сейчас не удалось проверить ваш доступ. С вашей учётной записью всё в порядке. Повторите попытку или войдите снова.",
+    "load_error_retry": "Повторить",
+    "load_error_signin": "Войти снова"
   },
   "auth": {
     "internal": "Internal",

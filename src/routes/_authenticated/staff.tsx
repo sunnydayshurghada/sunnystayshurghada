@@ -5,6 +5,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, LogOut, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { AccessErrorPanel } from "@/components/AccessErrorPanel";
+import { withSessionRetry } from "@/lib/access-state";
+import { refreshSignIn } from "@/lib/session-refresh";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { TaskDetailPanel } from "@/components/TaskDetailPanel";
 import { getStaffSession, listMyTasks, type StaffTaskCard } from "@/lib/tasks.functions";
@@ -38,7 +41,16 @@ function StaffPortal() {
   const [type, setType] = useState("");
   const [prio, setPrio] = useState("");
 
-  const { data: sess } = useQuery({ queryKey: ["staff-session"], queryFn: () => session() });
+  const {
+    data: sess,
+    isError: sessError,
+    isFetching: sessFetching,
+    refetch: retrySession,
+  } = useQuery({
+    queryKey: ["staff-session"],
+    queryFn: () => withSessionRetry(() => session(), refreshSignIn),
+    retry: false,
+  });
   const { data: raw, isLoading } = useQuery({
     queryKey: ["my-tasks", lang],
     queryFn: () => list({ data: { lang } }),
@@ -134,6 +146,12 @@ function StaffPortal() {
     ) : null;
 
   const sel = "rounded-xl border border-forest/15 bg-card px-3 py-2 text-sm";
+
+  if (sessError) {
+    return (
+      <AccessErrorPanel onRetry={() => void retrySession()} onSignOut={signOut} busy={sessFetching} />
+    );
+  }
 
   if (sess && !sess.isStaff && !sess.isAdmin) {
     return (

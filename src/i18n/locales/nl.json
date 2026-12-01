@@ -446,7 +446,11 @@
     "utm_title": "Requests by source",
     "utm_hint": "Source / medium / campaign from UTM links, e.g. ?utm_source=instagram&utm_medium=social&utm_campaign=summer",
     "utm_direct": "Direct / unknown",
-    "utm_source": "Source"
+    "utm_source": "Source",
+    "load_error_title": "Het beheergedeelte kon niet worden geladen",
+    "load_error_body": "Uw toegang kon nu niet worden gecontroleerd. Uw account is niet getroffen. Probeer het opnieuw of meld u opnieuw aan.",
+    "load_error_retry": "Opnieuw proberen",
+    "load_error_signin": "Opnieuw aanmelden"
   },
   "auth": {
     "internal": "Internal",

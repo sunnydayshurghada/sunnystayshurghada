@@ -486,7 +486,11 @@
     "utm_title": "Requests by source",
     "utm_hint": "Source / medium / campaign from UTM links, e.g. ?utm_source=instagram&utm_medium=social&utm_campaign=summer",
     "utm_direct": "Direct / unknown",
-    "utm_source": "Source"
+    "utm_source": "Source",
+    "load_error_title": "The admin area could not be loaded",
+    "load_error_body": "Your access could not be checked just now. Your account is not affected. Please try again or sign in again.",
+    "load_error_retry": "Try again",
+    "load_error_signin": "Sign in again"
   },
   "auth": {
     "internal": "Internal",
